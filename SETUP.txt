@@ -1,0 +1,48 @@
+CRAFTED YARD CAPTURE (phone app) - SETUP
+=========================================
+
+One-time: put it on GitHub Pages (free) so your Android phone can install it
+----------------------------------------------------------------------------
+1. On github.com click "New" (new repository).
+   Name: crafted-yard-capture   Visibility: Public   -> Create repository.
+   (Only the app files go here. Your photos never get uploaded anywhere.)
+2. On the new repo page click "uploading an existing file".
+   Drag in EVERYTHING in this folder except SETUP.txt:
+     index.html, sw.js, manifest.webmanifest, jszip.min.js,
+     icon-192.png, icon-512.png, icon-maskable.png
+   Click "Commit changes".
+3. Go to Settings -> Pages.
+   Source: "Deploy from a branch".  Branch: main, folder: / (root) -> Save.
+   After a minute or two the page shows your address:
+     https://YOUR-GITHUB-NAME.github.io/crafted-yard-capture/
+
+Install on the phone
+--------------------
+4. On the phone, open that address in Chrome (with signal, just this once).
+5. Chrome menu (three dots) -> "Install app" or "Add to Home screen".
+6. Open it from the home screen and allow the camera when asked.
+   From now on it works with no signal.
+
+Using it
+--------
+- Pick a Category and a Sub-category -> "Start capturing".
+- Each shutter tap = one item. Photos are named automatically, e.g.
+    Paint_Supplies_20261128_001.jpg, _002, _003 ...
+- "Done / new batch" when you switch to something else, then pick the next
+  category + sub. Numbering carries on if you come back to a group.
+- Tap the little thumbnail to review and delete bad shots.
+- Photos stay safe in the app until you export, even if it closes.
+
+Getting photos to the laptop (USB)
+----------------------------------
+1. Tap "Export .zip". It saves CraftedYard_Capture_<date>_<time>.zip to the
+   phone's Download folder.
+2. Plug the phone into the laptop. On the phone, tap the USB notification and
+   choose "File transfer".
+3. On the laptop: File Explorer -> This PC -> your phone -> Download.
+   Copy the zip onto the laptop.
+4. In the Inventory app click "Import capture .zip" and pick it.
+5. Once it's imported, tap "Clear phone app" on the phone.
+
+Updating the app later: upload the changed files to the same GitHub repo.
+The phone picks up the new version the next time it opens the app with signal.

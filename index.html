@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e7e2db">
+<title>Crafted Yard Capture</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#e7e2db;--hi:#fff;--lo:#c3bdb4;--ink:#33363b;--mute:#787470;--acc:#c25b34;--warn:#b23a2e}
+@media (prefers-color-scheme:dark){:root{--bg:#2b2d31;--hi:#36393e;--lo:#1f2124;--ink:#e8e4de;--mute:#a19d97;--acc:#e8865c;--warn:#ff8a7a}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.out{background:var(--bg);box-shadow:5px 5px 12px var(--lo),-5px -5px 12px var(--hi)}
+.in{background:var(--bg);box-shadow:inset 3px 3px 8px var(--lo),inset -3px -3px 8px var(--hi)}
+.screen{display:none;min-height:100%;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+.screen.on{display:block}
+h1{font-size:24px;line-height:1.1;margin:4px 0 4px;font-weight:900}h1 span{color:var(--acc)}
+.sub{color:var(--mute);font-size:14px;margin:0 0 18px}
+h2{font-size:15px;margin:22px 0 10px 4px;font-weight:800;color:var(--mute)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.pick button{border-radius:16px;padding:14px 10px;min-height:52px;font-weight:800;font-size:15px}
+.pick button[aria-pressed=true]{box-shadow:inset 3px 3px 8px var(--lo),inset -3px -3px 8px var(--hi);color:var(--acc)}
+.btn{border-radius:16px;padding:14px 18px;min-height:52px;font-weight:800;width:100%}
+.btn.pri{background:var(--acc);color:#fff;box-shadow:5px 5px 12px var(--lo),-5px -5px 12px var(--hi)}
+.btn:disabled{opacity:.45}
+.go{margin-top:24px}
+.sess{margin-top:28px;border-radius:20px;padding:16px}
+.sess b{font-size:20px}.sess p{margin:4px 0 14px;color:var(--mute);font-size:14px}
+.row{display:flex;gap:12px}.row .btn{flex:1}
+.del{color:var(--warn)}
+.list{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.list li{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid color-mix(in srgb,var(--lo) 60%,transparent)}
+.list li span{color:var(--mute)}
+.msg{font-size:14px;color:var(--mute);margin:12px 4px 0;min-height:1em}
+/* camera */
+#cam{padding:0;background:#000;color:#fff;height:100%;position:relative;overflow:hidden}
+#cam.on{display:block}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.flash.go{opacity:.7;transition:none}
+.topbar{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:linear-gradient(#000a,#0000);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.topbar b{font-size:17px}.topbar small{display:block;opacity:.8;font-size:13px}
+.count{font-size:15px;font-weight:800;background:#0008;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.bottombar{position:absolute;left:0;right:0;bottom:0;padding:16px 20px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000b);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.shutter{width:78px;height:78px;border-radius:50%;background:#fff;border:5px solid #fff8;box-shadow:0 0 0 4px #0006}
+.shutter:active{transform:scale(.93)}
+.thumb{width:58px;height:58px;border-radius:12px;background:#333 center/cover;border:2px solid #fff9}
+.done{justify-self:end;background:var(--acc);color:#fff;border-radius:14px;padding:12px 14px;font-weight:800;font-size:14px;line-height:1.15;text-align:center}
+.lastname{position:absolute;left:0;right:0;bottom:calc(120px + env(safe-area-inset-bottom));text-align:center;font-size:13px;opacity:0;transition:opacity .3s}
+.lastname.show{opacity:.9}
+.camerr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center}
+.camerr.on{display:flex}
+.camerr .btn{max-width:280px}
+/* review */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px;margin-top:12px}
+.tile{border-radius:14px;padding:6px;font-size:11px;text-align:center;overflow-wrap:anywhere}
+.tile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;margin-bottom:4px}
+.tile button{margin-top:4px;font-size:12px;font-weight:800;color:var(--warn);padding:6px;border-radius:8px;width:100%}
+.confirm{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.confirm.on{display:flex}
+.confirm .box{border-radius:22px;padding:22px;max-width:360px;width:100%}
+.confirm p{margin:0 0 18px}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="setup">
+  <h1>Crafted Yard <span>Capture</span></h1>
+  <p class="sub">Pick what you're shooting, then snap away. Each photo is one item.</p>
+  <h2>Category</h2>
+  <div class="pick" id="catPick"></div>
+  <h2>Sub-category</h2>
+  <div class="pick" id="subPick"></div>
+  <button class="btn pri go" id="startBtn" disabled>Start capturing</button>
+  <div class="sess out" id="sess">
+    <b id="sessCount">0 photos</b>
+    <p id="sessInfo">Nothing captured yet.</p>
+    <ul class="list" id="sessList"></ul>
+    <div class="row" style="margin-top:14px">
+      <button class="btn out" id="reviewBtn">Review</button>
+      <button class="btn pri" id="exportBtn">Export .zip</button>
+    </div>
+    <button class="btn out del" id="clearBtn" style="margin-top:12px">Clear phone app</button>
+    <p class="msg" id="msg"></p>
+  </div>
+</section>
+
+<section class="screen" id="cam">
+  <video id="video" playsinline muted autoplay></video>
+  <div class="flash" id="flash"></div>
+  <div class="topbar"><div><b id="camTitle"></b><small>Each tap = one item</small></div><span class="count" id="camCount">0</span></div>
+  <div class="lastname" id="lastName"></div>
+  <div class="bottombar">
+    <button class="thumb" id="thumb" aria-label="Review photos"></button>
+    <button class="shutter" id="shutter" aria-label="Take photo"></button>
+    <button class="done" id="doneBtn">Done /<br>new batch</button>
+  </div>
+  <div class="camerr" id="camErr">
+    <p id="camErrMsg">Camera isn't available.</p>
+    <button class="btn pri" id="fallbackBtn">Use phone camera instead</button>
+    <button class="btn" style="background:#fff2;color:#fff" id="camBack">Back</button>
+  </div>
+  <input type="file" id="fileIn" accept="image/*" capture="environment" hidden>
+</section>
+
+<section class="screen" id="review">
+  <h1>Review <span>photos</span></h1>
+  <p class="sub">Delete any bad shots before you export.</p>
+  <button class="btn out" id="revBack">Back</button>
+  <div class="grid" id="revGrid"></div>
+</section>
+
+<div class="confirm" id="confirm"><div class="box out"><p id="cText"></p><div class="row"><button class="btn out" id="cNo">Cancel</button><button class="btn pri" id="cYes">Yes</button></div></div></div>
+
+<script src="jszip.min.js"></script>
+<script>
+{
+const CATS=["Power Tools","Hand Tools","Equipment","Rocks","Wood","Clay","Paint","Misc"];
+const SUBS=[...CATS,"Supplies"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>s.replace(/[^A-Za-z0-9]+/g,"");
+const pad=(n,w)=>String(n).padStart(w,"0");
+const ymd=d=>d.getFullYear()+pad(d.getMonth()+1,2)+pad(d.getDate(),2);
+let cat=null,sub=null,stream=null,photos=[];
+
+/* ---------- IndexedDB (keeps photos safe until you export, even if the app closes) ---------- */
+let dbp=new Promise((res,rej)=>{const r=indexedDB.open("craftedYardCapture",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("photos",{keyPath:"id",autoIncrement:true});
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=async(mode,fn)=>{const db=await dbp;return new Promise((res,rej)=>{const t=db.transaction("photos",mode);const s=t.objectStore("photos");const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error)})};
+const toBuf=b=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(fr.error);fr.readAsArrayBuffer(b)});
+const loadAll=async()=>(await tx("readonly",s=>s.getAll())).map(p=>({...p,blob:new Blob([p.data],{type:"image/jpeg"})}));
+const addPhoto=async p=>{const {blob,...rest}=p;rest.data=await toBuf(blob);return tx("readwrite",s=>s.add(rest))};
+const delPhoto=id=>tx("readwrite",s=>s.delete(id));
+const clearAll=()=>tx("readwrite",s=>s.clear());
+
+/* ---------- setup screen ---------- */
+let pref={};try{pref=JSON.parse(localStorage.getItem("cyc.pref")||"{}")}catch(e){}
+cat=CATS.includes(pref.cat)?pref.cat:null;sub=SUBS.includes(pref.sub)?pref.sub:null;
+function drawPick(){
+  $("catPick").innerHTML=CATS.map(c=>`<button class="out" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
+  $("subPick").innerHTML=SUBS.map(c=>`<button class="out" data-s="${esc(c)}" aria-pressed="${c===sub}">${esc(c)}</button>`).join("");
+  $("startBtn").disabled=!(cat&&sub);
+  $("startBtn").textContent=cat&&sub?`Start capturing ${cat} › ${sub}`:"Pick a category and sub-category";
+}
+$("catPick").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat=b.dataset.c;drawPick()};
+$("subPick").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;sub=b.dataset.s;drawPick()};
+async function refresh(){
+  photos=await loadAll();
+  const n=photos.length;$("sessCount").textContent=n+(n===1?" photo":" photos");
+  const groups={};photos.forEach(p=>{const k=p.cat+" › "+p.sub;groups[k]=(groups[k]||0)+1});
+  const keys=Object.keys(groups);
+  $("sessInfo").textContent=n?`Waiting to export, in ${keys.length} group${keys.length>1?"s":""}.`:"Nothing captured yet.";
+  $("sessList").innerHTML=keys.map(k=>`<li>${esc(k)}<span>${groups[k]}</span></li>`).join("");
+  $("exportBtn").disabled=$("reviewBtn").disabled=$("clearBtn").disabled=!n;
+}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));window.scrollTo(0,0)}
+
+/* ---------- naming: Category_Sub_YYYYMMDD_###.jpg, continues where the group left off ---------- */
+function nextName(){
+  const day=ymd(new Date()),pre=`${slug(cat)}_${slug(sub)}_${day}_`;
+  let max=0;photos.forEach(p=>{if(p.name.startsWith(pre)){const n=parseInt(p.name.slice(pre.length),10);if(n>max)max=n}});
+  return {name:pre+pad(max+1,3)+".jpg",seq:max+1};
+}
+
+/* ---------- camera ---------- */
+async function startCam(){
+  try{localStorage.setItem("cyc.pref",JSON.stringify({cat,sub}))}catch(e){}
+  show("cam");$("camTitle").textContent=`${cat} › ${sub}`;updateCamCount();$("camErr").classList.remove("on");
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1440}}});
+    $("video").srcObject=stream;await $("video").play();
+  }catch(e){
+    $("camErrMsg").textContent="The live camera couldn't start (permission denied or not supported). You can still use your phone's camera app for each shot.";
+    $("camErr").classList.add("on");
+  }
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$("video").srcObject=null}
+function updateCamCount(){
+  const mine=photos.filter(p=>p.cat===cat&&p.sub===sub);
+  $("camCount").textContent=mine.length+" in this group";
+  const last=photos[photos.length-1];
+  if(updateCamCount.u)URL.revokeObjectURL(updateCamCount.u);updateCamCount.u=null;
+  if(last){const u=URL.createObjectURL(last.blob);updateCamCount.u=u;$("thumb").style.backgroundImage=`url("${u}")`}else $("thumb").style.backgroundImage="";
+}
+async function savePhotoBlob(blob){
+  const {name,seq}=nextName();
+  const p={cat,sub,seq,name,blob,taken:new Date().toISOString()};
+  p.id=await addPhoto(p);photos.push(p);updateCamCount();
+  const ln=$("lastName");ln.textContent="Saved "+name;ln.classList.add("show");clearTimeout(ln._t);ln._t=setTimeout(()=>ln.classList.remove("show"),1400);
+}
+function frameToBlob(src,w,h){
+  const s=Math.min(1,1600/Math.max(w,h));const c=document.createElement("canvas");c.width=Math.round(w*s);c.height=Math.round(h*s);
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+}
+let busy=false;
+$("shutter").onclick=async()=>{
+  const v=$("video");if(busy||!stream||!v.videoWidth)return;busy=true;
+  const f=$("flash");f.classList.add("go");requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove("go")));
+  if(navigator.vibrate)navigator.vibrate(30);
+  try{const b=await frameToBlob(v,v.videoWidth,v.videoHeight);if(b)await savePhotoBlob(b)}finally{busy=false}
+};
+$("fallbackBtn").onclick=()=>$("fileIn").click();
+$("fileIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  const im=new Image(),u=URL.createObjectURL(f);im.onload=async()=>{const b=await frameToBlob(im,im.width,im.height);URL.revokeObjectURL(u);if(b)await savePhotoBlob(b);$("fileIn").click()};im.src=u};
+$("doneBtn").onclick=$("camBack").onclick=()=>{stopCam();show("setup");refresh()};
+$("thumb").onclick=()=>{stopCam();openReview("cam")};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopCam();else if($("cam").classList.contains("on")&&!stream)startCam()});
+$("startBtn").onclick=startCam;
+
+/* ---------- review ---------- */
+let revFrom="setup",urls=[];
+function openReview(from){revFrom=from;show("review");drawReview()}
+function drawReview(){
+  urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  const list=[...photos].reverse();
+  $("revGrid").innerHTML=list.length?list.map(p=>{const u=URL.createObjectURL(p.blob);urls.push(u);
+    return `<div class="tile out"><img src="${u}" alt=""><div>${esc(p.name)}</div><button data-id="${p.id}">Delete</button></div>`}).join(""):`<p class="sub">No photos yet.</p>`;
+}
+$("revGrid").onclick=async e=>{const b=e.target.closest("button[data-id]");if(!b)return;const id=Number(b.dataset.id);await delPhoto(id);photos=photos.filter(p=>p.id!==id);drawReview()};
+$("revBack").onclick=()=>{if(revFrom==="cam")startCam();else{show("setup");refresh()}};
+$("reviewBtn").onclick=()=>openReview("setup");
+
+/* ---------- confirm dialog ---------- */
+function ask(text,yes){$("cText").textContent=text;$("confirm").classList.add("on");
+  $("cYes").onclick=()=>{$("confirm").classList.remove("on");yes()};$("cNo").onclick=()=>$("confirm").classList.remove("on")}
+
+/* ---------- export: one .zip into Downloads, ready for USB ---------- */
+$("exportBtn").onclick=async()=>{
+  if(!photos.length)return;$("exportBtn").disabled=true;$("msg").textContent="Building zip…";
+  try{
+    const z=new JSZip(),d=new Date();
+    const manifest={app:"Crafted Yard Capture",version:1,exported:d.toISOString(),photos:photos.map(p=>({file:"photos/"+p.name,category:p.cat,sub:p.sub,seq:p.seq,taken:p.taken}))};
+    photos.forEach(p=>z.file("photos/"+p.name,p.blob));
+    z.file("manifest.json",JSON.stringify(manifest,null,2));
+    z.file("manifest.csv","file,category,sub,seq,taken\n"+manifest.photos.map(m=>[m.file,m.category,m.sub,m.seq,m.taken].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n"));
+    const blob=await z.generateAsync({type:"blob",compression:"STORE"});
+    const fname=`CraftedYard_Capture_${ymd(d)}_${pad(d.getHours(),2)}${pad(d.getMinutes(),2)}.zip`;
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    $("msg").textContent=`Saved ${fname} (${(blob.size/1048576).toFixed(1)} MB) to Downloads. Copy it to your laptop over USB, then clear the phone app.`;
+  }catch(e){$("msg").textContent="Export failed. Try again; your photos are still here."}
+  $("exportBtn").disabled=false;
+};
+$("clearBtn").onclick=()=>ask(`Delete all ${photos.length} photos from the capture app? Only do this after the zip is on your laptop.`,async()=>{await clearAll();$("msg").textContent="Cleared.";refresh()});
+
+drawPick();refresh();
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
